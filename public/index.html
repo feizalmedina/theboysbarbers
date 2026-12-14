@@ -672,6 +672,7 @@
 
 
 <style id="schedule-board-fix">
+  section div:has(> button):not(.barber-switcher):not(.slots-grid), .tabs, .barber-tabs { display: none !important; }
   .tabs { display: none !important; }
   #board { margin-top: 14px; }
   .board-legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0 8px; font-size: 0.8rem; color: #4b5563; }
@@ -771,6 +772,13 @@
     <span><i class="dot-booked"></i> Terisi / Dibooking</span>
     <span><i class="dot-past"></i> Lewat</span>
   `;
+  // Hapus semua elemen saudara (tombol tab lama) yang berada sebelum #board di dalam card
+  let prev = board.previousElementSibling;
+  while (prev) {
+    const toRemove = prev;
+    prev = prev.previousElementSibling;
+    if (toRemove.querySelector("button")) toRemove.remove();
+  }
   board.before(legend);
 
   const times = [];
