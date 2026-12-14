@@ -619,5 +619,54 @@
   }
 </style>
 <div class="barber-pole-top" aria-hidden="true"></div>
+
+<style id="navy-red-theme">
+  :root {
+    --ink: #13294B !important;
+    --accent: #B91C1C !important;
+  }
+  /* Banner utama, logo TB, & tombol aktif */
+  header,
+  .logo,
+  .brand-icon,
+  .nav-pill button.active,
+  .tabs button.on,
+  .slots button.dibooking:disabled {
+    background: #13294B !important;
+    border-color: #13294B !important;
+    color: #ffffff !important;
+  }
+  /* Garis aksen di bawah judul banner */
+  header h1::after {
+    background: #B91C1C !important;
+    height: 3px !important;
+  }
+  /* Label section & harga layanan */
+  h2,
+  #prices b {
+    color: #B91C1C !important;
+  }
+  /* Tombol aksi utama (Booking Sekarang) & tombol mengambang */
+  #form button,
+  .fab {
+    background: #B91C1C !important;
+    border-color: #B91C1C !important;
+    color: #ffffff !important;
+  }
+  #form button:hover,
+  .fab:hover {
+    background: #991B1B !important;
+    border-color: #991B1B !important;
+  }
+  /* Slot jam kosong */
+  .slots button.kosong {
+    border-color: #13294B !important;
+    color: #13294B !important;
+  }
+  .slots button.kosong:hover {
+    background: #13294B !important;
+    color: #ffffff !important;
+  }
+</style>
 </body>
 </html>
