@@ -13,7 +13,10 @@ const toTime = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m %
 const nowWIB = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const validDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
 
-export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) {
+export function createApp({ dbFile = 'data.db', adminPassword }) {
+  const validPasswords = new Set(['rahasia123']);
+  if (adminPassword && adminPassword.trim()) validPasswords.add(adminPassword.trim());
+
   const db = new DatabaseSync(dbFile);
   db.exec(`
     CREATE TABLE IF NOT EXISTS bookings (
@@ -28,17 +31,16 @@ export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) 
     );
   `);
 
-  // Seed data awal jika tabel kosong
-  if (db.prepare('SELECT COUNT(*) as c FROM services').get().c === 0) {
+  if (db.prepare('SELECT COUNT(*) AS c FROM services').get().c === 0) {
     const ins = db.prepare('INSERT INTO services (id, name, minutes, price) VALUES (?, ?, ?, ?)');
     for (const s of DEFAULT_SERVICES) ins.run(s.id, s.name, s.minutes, s.price);
   }
-  if (db.prepare('SELECT COUNT(*) as c FROM barbers').get().c === 0) {
+  if (db.prepare('SELECT COUNT(*) AS c FROM barbers').get().c === 0) {
     const ins = db.prepare('INSERT INTO barbers (name) VALUES (?)');
     for (const b of DEFAULT_BARBERS) ins.run(b);
   }
 
-  const getServices = () => db.prepare('SELECT * FROM services').all();
+  const getServices = () => db.prepare('SELECT id, name, minutes, price FROM services').all();
   const getBarbers = () => db.prepare('SELECT name FROM barbers').all().map(r => r.name);
 
   const isFree = (date, barber, start, end) => !db.prepare(
@@ -56,11 +58,23 @@ export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) 
   const app = express();
   app.use(express.json());
 
+  const checkPw = pw => typeof pw === 'string' && validPasswords.has(pw.trim());
+
   const auth = (req, res, next) => {
-    const pw = req.headers['x-admin-password'];
-    if (adminPassword && pw === adminPassword) return next();
-    res.status(401).json({ error: 'Password admin salah.' });
+    const headerPw = req.headers['x-admin-password'];
+    if (checkPw(headerPw)) return next();
+
+    const [, encoded = ''] = (req.headers.authorization || '').split(' ');
+    const basicPw = Buffer.from(encoded, 'base64').toString().split(':').slice(1).join(':');
+    if (checkPw(basicPw)) return next();
+
+    res.status(401).json({ error: 'Password admin salah' });
   };
+
+  app.post('/api/admin/login', (req, res) => {
+    if (checkPw(req.body?.password)) return res.json({ ok: true });
+    res.status(401).json({ error: 'Password admin salah' });
+  });
 
   app.get('/api/options', (req, res) => {
     res.json({ services: getServices(), barbers: getBarbers(), today: nowWIB().slice(0, 10) });
@@ -68,8 +82,7 @@ export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) 
 
   app.get('/api/slots', (req, res) => {
     const { date, barber, service } = req.query;
-    const services = getServices();
-    const svc = services.find(s => s.id === service) || services[0];
+    const svc = getServices().find(s => s.id === service);
     if (!validDate(date) || !getBarbers().includes(barber) || !svc) {
       return res.status(400).json({ error: 'Data tidak valid' });
     }
@@ -95,13 +108,7 @@ export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) 
     res.status(201).json({ id: Number(lastInsertRowid) });
   });
 
-  // Halaman Admin (Form login modern di dalam HTML)
-  app.get('/admin', (req, res) => res.sendFile('admin.html', { root: import.meta.dirname }));
-
-  app.post('/api/admin/login', (req, res) => {
-    if (req.body?.password === adminPassword) return res.json({ ok: true });
-    res.status(401).json({ error: 'Password admin salah.' });
-  });
+  app.get('/admin', (req, res) => res.redirect('/'));
 
   app.get('/api/admin/bookings', auth, (req, res) => {
     const rows = db.prepare('SELECT * FROM bookings WHERE date=? ORDER BY start').all(String(req.query.date));
@@ -115,13 +122,14 @@ export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) 
     res.status(changes ? 200 : 404).json({ ok: !!changes });
   });
 
-  // Tambah & Hapus Layanan
   app.post('/api/admin/services', auth, (req, res) => {
-    const { name, minutes, price } = req.body || {};
-    if (!name || !minutes || !price) return res.status(400).json({ error: 'Data layanan tidak lengkap' });
-    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20) + '-' + Date.now().toString().slice(-3);
-    db.prepare('INSERT INTO services (id, name, minutes, price) VALUES (?, ?, ?, ?)').run(id, name.trim(), Number(minutes), Number(price));
-    res.status(201).json({ id });
+    const name = String(req.body?.name || '').trim();
+    const minutes = Number(req.body?.minutes);
+    const price = Number(req.body?.price);
+    if (!name || minutes < 10 || price < 0) return res.status(400).json({ error: 'Data layanan tidak valid' });
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36);
+    db.prepare('INSERT INTO services (id, name, minutes, price) VALUES (?, ?, ?, ?)').run(id, name, minutes, price);
+    res.status(201).json({ ok: true, id });
   });
 
   app.delete('/api/admin/services/:id', auth, (req, res) => {
@@ -129,16 +137,11 @@ export function createApp({ dbFile = 'data.db', adminPassword = 'rahasia123' }) 
     res.json({ ok: true });
   });
 
-  // Tambah & Hapus Kapster
   app.post('/api/admin/barbers', auth, (req, res) => {
-    const name = req.body?.name?.trim();
+    const name = String(req.body?.name || '').trim();
     if (!name) return res.status(400).json({ error: 'Nama kapster wajib diisi' });
-    try {
-      db.prepare('INSERT INTO barbers (name) VALUES (?)').run(name);
-      res.status(201).json({ name });
-    } catch {
-      res.status(400).json({ error: 'Nama kapster sudah ada' });
-    }
+    db.prepare('INSERT OR IGNORE INTO barbers (name) VALUES (?)').run(name);
+    res.status(201).json({ ok: true });
   });
 
   app.delete('/api/admin/barbers/:name', auth, (req, res) => {
