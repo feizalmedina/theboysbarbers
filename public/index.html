@@ -28,7 +28,7 @@
 <body class="bg-zinc-50 text-zinc-900 antialiased pb-20">
 
   <!-- Barber Pole Top Strip -->
-  <div class="h-1.5 w-full bg-[repeating-linear-gradient(45deg,#18181b_0_12px,#ffffff_12px_24px)]"></div>
+  <div class="h-1.5 w-full bg-[repeating-linear-gradient(-45deg, #c0392b 0px 14px, #ffffff 14px 28px, #1f4e8c 28px 42px, #ffffff 42px 56px)]"></div>
 
   <!-- Navbar Terpadu: Logo | Switcher Customer/Admin | Switcher IN/ENG -->
   <nav class="bg-white border-b border-zinc-200 sticky top-0 z-30">
@@ -607,5 +607,24 @@
       await loadOptionsAdmin();
     });
   </script>
+
+<style id="barber-pole-rwb-fix">
+  .pole, .barber-pole, .barber-stripe, .top-stripe, body::before {
+    height: 10px !important;
+    background: repeating-linear-gradient(
+      -45deg,
+      #c0392b 0px 14px,
+      #ffffff 14px 28px,
+      #1f4e8c 28px 42px,
+      #ffffff 42px 56px
+    ) !important;
+    background-size: 79.2px 100% !important;
+    animation: barberPoleSpin 1.1s linear infinite !important;
+  }
+  @keyframes barberPoleSpin {
+    0% { background-position: 0 0; }
+    100% { background-position: 79.2px 0; }
+  }
+</style>
 </body>
 </html>
