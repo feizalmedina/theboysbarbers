@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking Barbershop</title><link rel="stylesheet" href="style.css">
+<h1>✂ Booking Barbershop</h1>
+<form id="form">
+  <label>Layanan <select name="service"></select></label>
+  <label>Barber <select name="barber"></select></label>
+  <label>Tanggal <input type="date" name="date" required></label>
+  <label>Jam <select name="time" required></select></label>
+  <label>Nama <input name="name" required maxlength="60"></label>
+  <label>No. HP <input name="phone" type="tel" required pattern="\+?[0-9]{9,15}"></label>
+  <button>Booking</button>
+</form>
+<p id="msg" role="status"></p>
+<script>
+const f = document.getElementById('form'), msg = document.getElementById('msg');
+const fill = (el, items) => el.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+
+async function loadSlots() {
+  const { service, barber, date } = f.elements;
+  const res = await fetch('/api/slots?' + new URLSearchParams({ service: service.value, barber: barber.value, date: date.value }));
+  const data = res.ok ? await res.json() : [];
+  fill(f.elements.time, data.length ? data.map(t => [t, t]) : [['', 'Tidak ada jam tersedia']]);
+}
+
+fetch('/api/options').then(r => r.json()).then(o => {
+  fill(f.elements.service, o.services.map(s => [s.id, `${s.name} (${s.minutes} mnt) - Rp${s.price.toLocaleString('id-ID')}`]));
+  fill(f.elements.barber, o.barbers.map(b => [b, b]));
+  f.elements.date.min = f.elements.date.value = o.today;
+  loadSlots();
+});
+for (const n of ['service', 'barber', 'date']) f.elements[n].addEventListener('change', loadSlots);
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = JSON.stringify(Object.fromEntries(new FormData(f)));
+  const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+  const data = await res.json();
+  msg.textContent = res.ok ? `Booking #${data.id} berhasil. Sampai jumpa!` : data.error;
+  loadSlots();
+});
+</script>

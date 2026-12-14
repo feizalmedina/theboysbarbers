@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TheBoysBarbers — Booking Barbershop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-50 text-zinc-900 antialiased pb-20">
+
+  <!-- Barber Pole Top Strip -->
+  <div class="h-1.5 w-full bg-[repeating-linear-gradient(45deg,#18181b_0_12px,#ffffff_12px_24px)]"></div>
+
+  <!-- Navbar dengan Switcher IN/ENG & Tombol Admin -->
+  <nav class="bg-white border-b border-zinc-200 sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-lg bg-zinc-900 text-white font-bold text-xs flex items-center justify-center shrink-0">TB</span>
+        <div class="truncate">
+          <span class="font-bold text-sm block leading-tight">TheBoysBarbers</span>
+          <span class="text-[11px] text-zinc-500 block truncate">Booking & Queue System</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex items-center rounded-xl border border-zinc-300 p-0.5 text-xs font-semibold bg-zinc-50">
+          <button type="button" id="lang-id" onclick="setLang('id')" class="px-2 py-1 rounded-lg bg-zinc-900 text-white transition">IN</button>
+          <button type="button" id="lang-en" onclick="setLang('en')" class="px-2 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition">ENG</button>
+        </div>
+        <a href="/admin" class="px-3.5 py-1.5 text-xs font-semibold bg-zinc-900 text-white rounded-xl hover:bg-zinc-800 transition">
+          Admin
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-8">
+    <!-- Hero Banner -->
+    <header class="bg-zinc-950 text-white rounded-2xl p-6 sm:p-8 text-center shadow-sm">
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">TheBoysBarbers</h1>
+      <div class="w-10 h-0.5 bg-white/40 mx-auto my-3"></div>
+      <p id="t-tagline" class="text-zinc-300 text-sm sm:text-base italic">Pilih jadwal, datang, langsung dilayani.</p>
+      <p id="t-hours" class="text-zinc-400 text-xs mt-1.5">Setiap hari 10.00–20.00 WIB · Jl. Bebedilan No.12, Tasikmalaya</p>
+      <div id="openStatus" class="inline-block mt-4 px-3.5 py-1 rounded-full bg-white/10 text-xs font-semibold"></div>
+    </header>
+
+    <!-- Daftar Layanan -->
+    <section>
+      <div class="flex items-center gap-3 mb-3">
+        <h2 id="t-sec-services" class="text-xs font-bold uppercase tracking-widest text-zinc-500">Layanan</h2>
+        <div class="flex-1 h-px bg-zinc-200"></div>
+      </div>
+      <ul id="prices" class="space-y-2.5"></ul>
+    </section>
+
+    <!-- Form Booking -->
+    <section>
+      <div class="flex items-center gap-3 mb-3">
+        <h2 id="t-sec-booking" class="text-xs font-bold uppercase tracking-widest text-zinc-500">Booking</h2>
+        <div class="flex-1 h-px bg-zinc-200"></div>
+      </div>
+      <form id="form" class="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label id="t-lbl-service" class="block text-xs font-semibold text-zinc-600 uppercase mb-1.5">Layanan</label>
+          <select name="service" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] bg-white"></select>
+        </div>
+        <div>
+          <label id="t-lbl-barber" class="block text-xs font-semibold text-zinc-600 uppercase mb-1.5">Barber</label>
+          <select name="barber" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] bg-white"></select>
+        </div>
+        <div>
+          <label id="t-lbl-date" class="block text-xs font-semibold text-zinc-600 uppercase mb-1.5">Tanggal</label>
+          <input type="date" name="date" required class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] bg-white">
+        </div>
+        <div class="sm:col-span-2">
+          <label id="t-lbl-time" class="block text-xs font-semibold text-zinc-600 uppercase mb-1.5">Jam Tersedia</label>
+          <select name="time" required class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] bg-white"></select>
+        </div>
+        <div>
+          <label id="t-lbl-name" class="block text-xs font-semibold text-zinc-600 uppercase mb-1.5">Nama Lengkap</label>
+          <input name="name" required maxlength="60" placeholder="Contoh: Raka Pratama" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]">
+        </div>
+        <div>
+          <label id="t-lbl-phone" class="block text-xs font-semibold text-zinc-600 uppercase mb-1.5">No. WhatsApp</label>
+          <input name="phone" type="tel" required pattern="\+?[0-9]{9,15}" placeholder="0812xxxxxxxx" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]">
+        </div>
+        <button id="t-btn-book" type="submit" class="sm:col-span-2 w-full bg-zinc-900 text-white font-semibold text-sm py-3 rounded-xl hover:bg-zinc-800 transition min-h-[46px]">
+          Booking Sekarang
+        </button>
+      </form>
+      <div id="msg" role="status" class="mt-4 text-center"></div>
+    </section>
+
+    <!-- Jadwal Harian Live -->
+    <section>
+      <div class="flex items-center gap-3 mb-3">
+        <h2 id="t-sec-schedule" class="text-xs font-bold uppercase tracking-widest text-zinc-500">Jadwal Harian</h2>
+        <div class="flex-1 h-px bg-zinc-200"></div>
+      </div>
+      <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <p id="t-schedule-hint" class="text-xs text-zinc-500">Tekan jam yang kosong untuk mengisi form booking otomatis.</p>
+          <input type="date" id="day" class="border border-zinc-300 rounded-xl px-3 py-2 text-sm min-h-[42px]">
+        </div>
+        <div id="tabs" class="flex gap-2 mb-4"></div>
+        <div id="board"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DICT = {
+      id: {
+        tagline: 'Pilih jadwal, datang, langsung dilayani.',
+        hours: 'Setiap hari 10.00–20.00 WIB · Jl. Bebedilan No.12, Tasikmalaya',
+        secServices: 'Layanan',
+        secBooking: 'Booking',
+        lblService: 'Layanan',
+        lblBarber: 'Barber',
+        lblDate: 'Tanggal',
+        lblTime: 'Jam Tersedia',
+        lblName: 'Nama Lengkap',
+        lblPhone: 'No. WhatsApp',
+        btnBook: 'Booking Sekarang',
+        secSchedule: 'Jadwal Harian',
+        scheduleHint: 'Tekan jam yang kosong untuk mengisi form booking otomatis.',
+        openNow: '● Buka sekarang',
+        closedNow: '○ Sedang tutup, booking tetap bisa',
+        noSlot: 'Tidak ada jam tersedia',
+        slotFree: 'Kosong',
+        slotBooked: 'Dibooking',
+        slotPast: 'Lewat',
+        minUnit: 'mnt',
+        bookSuccess: 'Booking berhasil! Sampai jumpa di barbershop.',
+        waBtn: 'Konfirmasi via WhatsApp'
+      },
+      en: {
+        tagline: 'Pick your slot, arrive, and get styled right away.',
+        hours: 'Daily 10:00–20:00 WIB · Jl. Bebedilan No.12, Tasikmalaya',
+        secServices: 'Services',
+        secBooking: 'Book Appointment',
+        lblService: 'Service',
+        lblBarber: 'Barber',
+        lblDate: 'Date',
+        lblTime: 'Available Time',
+        lblName: 'Full Name',
+        lblPhone: 'WhatsApp Number',
+        btnBook: 'Book Now',
+        secSchedule: 'Daily Schedule',
+        scheduleHint: 'Tap an open time slot to auto-fill the booking form.',
+        openNow: '● Open now',
+        closedNow: '○ Closed now, online booking remains open',
+        noSlot: 'No slots available',
+        slotFree: 'Open',
+        slotBooked: 'Booked',
+        slotPast: 'Passed',
+        minUnit: 'min',
+        bookSuccess: 'Booking confirmed! See you at the barbershop.',
+        waBtn: 'Confirm via WhatsApp'
+      }
+    };
+
+    let lang = localStorage.getItem('tbb_lang') || 'id';
+    let cachedOptions = null;
+    let activeBarberIdx = 0;
+
+    function updateOpenBadge() {
+      const jam = new Date(Date.now() + 7 * 3600e3).getUTCHours();
+      document.getElementById('openStatus').textContent = (jam >= 10 && jam < 20) ? DICT[lang].openNow : DICT[lang].closedNow;
+    }
+
+    window.setLang = function(l) {
+      lang = DICT[l] ? l : 'id';
+      localStorage.setItem('tbb_lang', lang);
+      const d = DICT[lang];
+      document.getElementById('t-tagline').textContent = d.tagline;
+      document.getElementById('t-hours').textContent = d.hours;
+      document.getElementById('t-sec-services').textContent = d.secServices;
+      document.getElementById('t-sec-booking').textContent = d.secBooking;
+      document.getElementById('t-lbl-service').textContent = d.lblService;
+      document.getElementById('t-lbl-barber').textContent = d.lblBarber;
+      document.getElementById('t-lbl-date').textContent = d.lblDate;
+      document.getElementById('t-lbl-time').textContent = d.lblTime;
+      document.getElementById('t-lbl-name').textContent = d.lblName;
+      document.getElementById('t-lbl-phone').textContent = d.lblPhone;
+      document.getElementById('t-btn-book').textContent = d.btnBook;
+      document.getElementById('t-sec-schedule').textContent = d.secSchedule;
+      document.getElementById('t-schedule-hint').textContent = d.scheduleHint;
+
+      const btnId = document.getElementById('lang-id');
+      const btnEn = document.getElementById('lang-en');
+      btnId.className = lang === 'id' ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white transition' : 'px-2 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition';
+      btnEn.className = lang === 'en' ? 'px-2 py-1 rounded-lg bg-zinc-900 text-white transition' : 'px-2 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition';
+
+      updateOpenBadge();
+      if (cachedOptions) renderServices(cachedOptions.services);
+      drawBoard();
+    };
+
+    const f = document.getElementById('form'), msg = document.getElementById('msg');
+    const fill = (el, items) => el.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+    const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
+
+    function renderServices(services) {
+      document.getElementById('prices').replaceChildren(...services.map(s => {
+        const li = document.createElement('li');
+        li.className = 'bg-white border border-zinc-200 rounded-xl px-4 py-3.5 flex items-center justify-between gap-4';
+        li.innerHTML = `<span class="text-sm font-medium text-zinc-800">${s.name} <span class="text-zinc-400">· ${s.minutes} ${DICT[lang].minUnit}</span></span><b class="text-sm sm:text-base font-bold text-zinc-900 whitespace-nowrap">${rupiah(s.price)}</b>`;
+        return li;
+      }));
+    }
+
+    async function loadSlots() {
+      const { service, barber, date } = f.elements;
+      if (!date.value || !barber.value) return;
+      const res = await fetch('/api/slots?' + new URLSearchParams({ service: service.value, barber: barber.value, date: date.value }));
+      const data = res.ok ? await res.json() : [];
+      fill(f.elements.time, data.length ? data.map(t => [t, t]) : [['', DICT[lang].noSlot]]);
+    }
+
+    const day = document.getElementById('day'), board = document.getElementById('board'), tabs = document.getElementById('tabs');
+    const times = [];
+    for (let m = 10 * 60; m < 20 * 60; m += 30) times.push(`${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+
+    async function pick(barber, time) {
+      f.elements.barber.value = barber;
+      f.elements.date.value = day.value;
+      await loadSlots();
+      const ok = [...f.elements.time.options].some(o => o.value === time);
+      if (ok) f.elements.time.value = time;
+      f.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function drawBoard() {
+      if (!cachedOptions || !day.value) return;
+      const barbers = cachedOptions.barbers;
+      const date = day.value;
+      const free = await Promise.all(barbers.map(async barber => {
+        const res = await fetch('/api/slots?' + new URLSearchParams({ service: cachedOptions.services[0]?.id || 'potong', barber, date }));
+        return res.ok ? res.json() : [];
+      }));
+      if (date !== day.value) return;
+      const now = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16);
+
+      tabs.replaceChildren(...barbers.map((barber, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = barber;
+        b.className = i === activeBarberIdx
+          ? 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-zinc-900 text-white'
+          : 'flex-1 py-2 px-3 rounded-xl text-xs font-semibold border border-zinc-300 text-zinc-700 hover:bg-zinc-100';
+        b.onclick = () => { activeBarberIdx = i; drawBoard(); };
+        return b;
+      }));
+
+      const idx = activeBarberIdx < barbers.length ? activeBarberIdx : 0;
+      const barber = barbers[idx];
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-3 sm:grid-cols-5 gap-2';
+      grid.append(...times.map(time => {
+        const btn = document.createElement('button');
+        const isFree = (free[idx] || []).includes(time);
+        const isPast = `${date}T${time}` <= now;
+        const label = isFree ? DICT[lang].slotFree : isPast ? DICT[lang].slotPast : DICT[lang].slotBooked;
+        btn.type = 'button';
+        btn.disabled = !isFree;
+        btn.className = isFree
+          ? 'py-2 px-1 rounded-xl border border-zinc-900 bg-white text-zinc-900 hover:bg-zinc-900 hover:text-white transition text-xs font-semibold'
+          : isPast
+            ? 'py-2 px-1 rounded-xl border border-zinc-200 text-zinc-300 text-xs cursor-not-allowed'
+            : 'py-2 px-1 rounded-xl bg-zinc-900 text-white text-xs opacity-80 cursor-not-allowed';
+        btn.innerHTML = `<span class="block">${time}</span><span class="block text-[10px] font-normal opacity-80">${label}</span>`;
+        if (isFree) btn.onclick = () => pick(barber, time);
+        return btn;
+      }));
+      board.replaceChildren(grid);
+    }
+
+    fetch('/api/options').then(r => r.json()).then(o => {
+      cachedOptions = o;
+      renderServices(o.services);
+      fill(f.elements.service, o.services.map(s => [s.id, s.name]));
+      fill(f.elements.barber, o.barbers.map(b => [b, b]));
+      f.elements.date.min = f.elements.date.value = o.today;
+      day.min = day.value = o.today;
+      setLang(lang);
+      loadSlots();
+      setInterval(drawBoard, 5000);
+    });
+
+    for (const n of ['service', 'barber', 'date']) f.elements[n].addEventListener('change', loadSlots);
+    day.onchange = drawBoard;
+
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = JSON.stringify(Object.fromEntries(new FormData(f)));
+      const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.innerHTML = `<p class="text-sm font-medium text-rose-600">${data.error}</p>`;
+        return;
+      }
+      loadSlots();
+      drawBoard();
+      const b = JSON.parse(body);
+      const nomor = '6281234567890';
+      const teks = `Halo TheBoysBarbers, saya ${b.name}. Konfirmasi booking #${data.id}: ${f.elements.service.selectedOptions[0].text}, barber ${b.barber}, ${b.date} jam ${b.time}.`;
+      msg.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <p class="text-sm font-semibold text-emerald-800">${DICT[lang].bookSuccess} (ID #${data.id})</p>
+          <a href="https://wa.me/${nomor}?text=${encodeURIComponent(teks)}" target="_blank" class="inline-block w-full py-2.5 px-4 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition">
+            ${DICT[lang].waBtn}
+          </a>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
