@@ -867,5 +867,140 @@
   dayInput.addEventListener("change", renderSingleBarberSchedule);
 })();
 </script>
+
+<style id="mobile-responsive-fix">
+  html, body {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  @media (max-width: 640px) {
+    body {
+      padding: 22px 14px 96px !important;
+    }
+
+    /* Top bar: Logo + Switcher Customer/Admin */
+    .topbar, nav, .nav-wrap {
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      justify-content: space-between !important;
+    }
+
+    /* Banner utama */
+    header {
+      padding: 32px 16px !important;
+      margin-bottom: 24px !important;
+      border-radius: 18px !important;
+    }
+    header h1 {
+      font-size: 1.85rem !important;
+      line-height: 1.15 !important;
+    }
+    header p {
+      font-size: 1rem !important;
+    }
+    header small {
+      display: block !important;
+      font-size: 0.75rem !important;
+      line-height: 1.45 !important;
+    }
+
+    /* Daftar harga layanan */
+    #prices li {
+      padding: 14px !important;
+      gap: 10px !important;
+      align-items: center !important;
+      font-size: 0.92rem !important;
+    }
+    #prices b {
+      font-size: 1rem !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* Form booking 1 kolom penuh & cegah auto-zoom iOS (16px) */
+    #form, .card-form, .admin-form {
+      grid-template-columns: 1fr !important;
+      padding: 18px 16px !important;
+      gap: 14px !important;
+      border-radius: 18px !important;
+    }
+    #form label, .card-form label, .admin-form label {
+      grid-column: 1 / -1 !important;
+    }
+    input, select, textarea {
+      font-size: 16px !important;
+      min-height: 46px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    /* Kartu Jadwal Harian */
+    section, .schedule-card, .card {
+      padding: 18px 14px !important;
+      border-radius: 18px !important;
+    }
+    .schedule-header, .section-head {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+    #day, #scheduleDate, #date {
+      width: 100% !important;
+    }
+
+    /* Legenda & tombol pilihan Barber (Andi | Budi) */
+    .board-legend {
+      gap: 10px 14px !important;
+      font-size: 0.75rem !important;
+    }
+    .barber-switcher {
+      gap: 8px !important;
+    }
+    .barber-switcher button {
+      padding: 11px 10px !important;
+      font-size: 0.9rem !important;
+    }
+
+    /* Grid jam 3 kolom pas untuk layar HP */
+    .slots-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    .slots-grid button {
+      padding: 9px 4px !important;
+      font-size: 0.85rem !important;
+    }
+
+    /* Dashboard Admin di HP */
+    #stats {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+    }
+    #stats div {
+      padding: 12px !important;
+    }
+    #stats b {
+      font-size: 1.2rem !important;
+    }
+    #list li {
+      grid-template-columns: 1fr !important;
+      gap: 8px !important;
+      padding: 14px !important;
+    }
+    #list li > button {
+      width: 100% !important;
+      margin: 4px 0 0 !important;
+    }
+
+    /* Tombol booking mengambang di bawah */
+    .fab {
+      left: 14px !important;
+      right: 14px !important;
+      bottom: 14px !important;
+      text-align: center !important;
+      padding: 13px 16px !important;
+    }
+  }
+</style>
 </body>
 </html>
