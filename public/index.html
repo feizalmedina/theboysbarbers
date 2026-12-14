@@ -422,7 +422,7 @@
       const teks = `Halo TheBoysBarbers, saya ${b.name}. Konfirmasi booking #${data.id}: ${f.elements.service.selectedOptions[0].text}, barber ${b.barber}, ${b.date} jam ${b.time}.`;
       msg.innerHTML = `
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
-          <p class="text-sm font-semibold text-emerald-800">${DICT[lang].bookSuccess} (ID #${data.id})</p>
+          <p class="text-sm font-semibold text-emerald-800">${DICT[lang].bookSuccess}</p>
           <a href="https://wa.me/${nomor}?text=${encodeURIComponent(teks)}" target="_blank" class="inline-block w-full py-2.5 px-4 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition">
             ${DICT[lang].waBtn}
           </a>
@@ -668,5 +668,115 @@
     color: #ffffff !important;
   }
 </style>
+
+<style id="schedule-board-fix">
+  #board { margin-top: 16px; }
+  .board-legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 0.78rem; color: #555; }
+  .board-legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .dot-free { width: 10px; height: 10px; border-radius: 3px; background: #ecfdf5; border: 1.5px solid #059669; }
+  .dot-booked { width: 10px; height: 10px; border-radius: 3px; background: #13294B; }
+  .dot-past { width: 10px; height: 10px; border-radius: 3px; background: #f3f4f6; border: 1px solid #d1d5db; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
+  .slots button { padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; line-height: 1.25; text-align: center; }
+  .slots button small { display: block; font-size: 0.68rem; font-weight: 500; margin-top: 2px; }
+  .slots button.kosong { background: #ecfdf5 !important; border: 1.5px solid #059669 !important; color: #065f46 !important; cursor: pointer; }
+  .slots button.kosong:hover { background: #059669 !important; color: #ffffff !important; }
+  .slots button.dibooking { background: #13294B !important; border: 1.5px solid #13294B !important; color: #ffffff !important; text-decoration: line-through; opacity: 0.92; cursor: not-allowed; }
+  .slots button.lewat { background: #f9fafb !important; border: 1px solid #e5e7eb !important; color: #9ca3af !important; cursor: not-allowed; }
+</style>
+<script id="schedule-dynamic-fix">
+(() => {
+  const board = document.getElementById("board");
+  const dayInput = document.getElementById("day") || document.getElementById("scheduleDate");
+  if (!board || !dayInput) return;
+
+  const legend = document.createElement("div");
+  legend.className = "board-legend";
+  legend.innerHTML = `
+    <span><i class="dot-free"></i> Tersedia (Klik untuk pilih)</span>
+    <span><i class="dot-booked"></i> Terisi / Dibooking</span>
+    <span><i class="dot-past"></i> Lewat</span>
+  `;
+  board.before(legend);
+
+  const times = [];
+  for (let m = 10 * 60; m < 20 * 60; m += 30) {
+    times.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+  }
+
+  let defaultServiceId = "";
+  let barbersList = [];
+  let activeTab = 0;
+
+  async function renderDynamicBoard() {
+    if (!barbersList.length || !defaultServiceId) return;
+    const date = dayInput.value;
+    const freePerBarber = await Promise.all(
+      barbersList.map(async (barber) => {
+        const res = await fetch("/api/slots?" + new URLSearchParams({ service: defaultServiceId, barber, date }));
+        return res.ok ? res.json() : [];
+      })
+    );
+    if (date !== dayInput.value) return;
+
+    const nowWIB = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16);
+    const tabsWrap = document.createElement("div");
+    tabsWrap.className = "tabs";
+
+    const gridsWrap = document.createElement("div");
+    barbersList.forEach((barber, idx) => {
+      const tabBtn = document.createElement("button");
+      tabBtn.type = "button";
+      tabBtn.textContent = barber;
+      tabBtn.className = idx === activeTab ? "on" : "";
+      tabBtn.onclick = () => { activeTab = idx; renderDynamicBoard(); };
+      tabsWrap.appendChild(tabBtn);
+
+      const grid = document.createElement("div");
+      grid.className = "slots";
+      if (idx !== activeTab) grid.hidden = true;
+
+      times.forEach((time) => {
+        const isFree = freePerBarber[idx].includes(time);
+        const isPast = `${date}T${time}` <= nowWIB;
+        const status = isFree ? "Kosong" : isPast ? "Lewat" : "Terisi";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isFree ? "kosong" : isPast ? "lewat" : "dibooking";
+        btn.disabled = !isFree;
+        btn.innerHTML = `${time}<small>${status}</small>`;
+        if (isFree) {
+          btn.onclick = () => {
+            const form = document.getElementById("form");
+            if (form) {
+              if (form.elements.barber) form.elements.barber.value = barber;
+              if (form.elements.date) form.elements.date.value = date;
+              form.elements.date.dispatchEvent(new Event("change"));
+              setTimeout(() => {
+                if (form.elements.time) form.elements.time.value = time;
+              }, 250);
+              form.scrollIntoView({ behavior: "smooth" });
+            }
+          };
+        }
+        grid.appendChild(btn);
+      });
+      gridsWrap.appendChild(grid);
+    });
+
+    board.replaceChildren(tabsWrap, gridsWrap);
+  }
+
+  fetch("/api/options").then((r) => r.json()).then((o) => {
+    barbersList = o.barbers || [];
+    defaultServiceId = (o.services && o.services[0]) ? o.services[0].id : "potong";
+    if (!dayInput.value) dayInput.value = o.today;
+    renderDynamicBoard();
+    setInterval(renderDynamicBoard, 5000);
+  });
+  dayInput.addEventListener("change", renderDynamicBoard);
+})();
+</script>
 </body>
 </html>
