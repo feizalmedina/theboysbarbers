@@ -5,6 +5,25 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>TheBoysBarbers — Booking & Operations System</title>
   <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="classic-barber-pole">
+  .pole, [class*="pole"] {
+    height: 10px !important;
+    background: repeating-linear-gradient(
+      -45deg,
+      #c0392b 0px 14px,
+      #ffffff 14px 28px,
+      #1f4e8c 28px 42px,
+      #ffffff 42px 56px
+    ) !important;
+    background-size: 79.2px 100% !important;
+    animation: barberPoleMove 1.1s linear infinite !important;
+  }
+  @keyframes barberPoleMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 79.2px 0; }
+  }
+</style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 antialiased pb-20">
 
@@ -30,10 +49,7 @@
         </div>
 
         <!-- Switcher Bahasa: IN | ENG -->
-        <div class="inline-flex items-center rounded-xl border border-zinc-300 p-0.5 text-xs font-semibold bg-zinc-50">
-          <button type="button" id="lang-id" onclick="setLang('id')" class="px-2 py-1 rounded-lg bg-zinc-900 text-white transition">IN</button>
-          <button type="button" id="lang-en" onclick="setLang('en')" class="px-2 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition">ENG</button>
-        </div>
+        
       </div>
     </div>
   </nav>
