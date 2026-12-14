@@ -669,20 +669,90 @@
   }
 </style>
 
+
+
 <style id="schedule-board-fix">
-  #board { margin-top: 16px; }
-  .board-legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 0.78rem; color: #555; }
+  #board { margin-top: 14px; }
+  .board-legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 14px 0 8px; font-size: 0.8rem; color: #4b5563; }
   .board-legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-  .dot-free { width: 10px; height: 10px; border-radius: 3px; background: #ecfdf5; border: 1.5px solid #059669; }
-  .dot-booked { width: 10px; height: 10px; border-radius: 3px; background: #13294B; }
-  .dot-past { width: 10px; height: 10px; border-radius: 3px; background: #f3f4f6; border: 1px solid #d1d5db; }
-  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
-  .slots button { padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; line-height: 1.25; text-align: center; }
-  .slots button small { display: block; font-size: 0.68rem; font-weight: 500; margin-top: 2px; }
-  .slots button.kosong { background: #ecfdf5 !important; border: 1.5px solid #059669 !important; color: #065f46 !important; cursor: pointer; }
-  .slots button.kosong:hover { background: #059669 !important; color: #ffffff !important; }
-  .slots button.dibooking { background: #13294B !important; border: 1.5px solid #13294B !important; color: #ffffff !important; text-decoration: line-through; opacity: 0.92; cursor: not-allowed; }
-  .slots button.lewat { background: #f9fafb !important; border: 1px solid #e5e7eb !important; color: #9ca3af !important; cursor: not-allowed; }
+  .dot-free { width: 11px; height: 11px; border-radius: 3px; background: #ecfdf5; border: 1.5px solid #059669; }
+  .dot-booked { width: 11px; height: 11px; border-radius: 3px; background: #13294B; }
+  .dot-past { width: 11px; height: 11px; border-radius: 3px; background: #f3f4f6; border: 1px solid #d1d5db; }
+
+  /* Tombol pemilih Barber (Andi | Budi) */
+  .barber-switcher {
+    display: flex !important;
+    gap: 10px !important;
+    margin: 12px 0 16px !important;
+    width: 100% !important;
+  }
+  .barber-switcher button {
+    flex: 1 !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    border: 1.5px solid #d1d5db !important;
+    background: #ffffff !important;
+    color: #374151 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+  }
+  .barber-switcher button:hover {
+    border-color: #13294B !important;
+    color: #13294B !important;
+  }
+  .barber-switcher button.active {
+    background: #13294B !important;
+    border-color: #13294B !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(19, 41, 75, 0.2) !important;
+  }
+
+  /* Grid slot jam untuk barber terpilih saja */
+  .slots-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .slots-grid button {
+    padding: 10px 6px !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+  }
+  .slots-grid button small {
+    display: block !important;
+    font-size: 0.68rem !important;
+    font-weight: 500 !important;
+    margin-top: 2px !important;
+  }
+  .slots-grid button.kosong {
+    background: #ecfdf5 !important;
+    border: 1.5px solid #059669 !important;
+    color: #065f46 !important;
+    cursor: pointer !important;
+  }
+  .slots-grid button.kosong:hover {
+    background: #059669 !important;
+    color: #ffffff !important;
+  }
+  .slots-grid button.dibooking {
+    background: #13294B !important;
+    border: 1.5px solid #13294B !important;
+    color: #ffffff !important;
+    text-decoration: line-through !important;
+    opacity: 0.92 !important;
+    cursor: not-allowed !important;
+  }
+  .slots-grid button.lewat {
+    background: #f9fafb !important;
+    border: 1px solid #e5e7eb !important;
+    color: #9ca3af !important;
+    cursor: not-allowed !important;
+  }
 </style>
 <script id="schedule-dynamic-fix">
 (() => {
@@ -690,10 +760,13 @@
   const dayInput = document.getElementById("day") || document.getElementById("scheduleDate");
   if (!board || !dayInput) return;
 
+  // Hapus legend duplikat jika ada
+  document.querySelectorAll(".board-legend").forEach(el => el.remove());
+
   const legend = document.createElement("div");
   legend.className = "board-legend";
   legend.innerHTML = `
-    <span><i class="dot-free"></i> Tersedia (Klik untuk pilih)</span>
+    <span><i class="dot-free"></i> Kosong (Klik untuk booking)</span>
     <span><i class="dot-booked"></i> Terisi / Dibooking</span>
     <span><i class="dot-past"></i> Lewat</span>
   `;
@@ -706,76 +779,83 @@
 
   let defaultServiceId = "";
   let barbersList = [];
-  let activeTab = 0;
+  let selectedBarberIdx = 0;
 
-  async function renderDynamicBoard() {
+  async function renderSingleBarberSchedule() {
     if (!barbersList.length || !defaultServiceId) return;
+    if (selectedBarberIdx >= barbersList.length) selectedBarberIdx = 0;
+
+    const activeBarber = barbersList[selectedBarberIdx];
     const date = dayInput.value;
-    const freePerBarber = await Promise.all(
-      barbersList.map(async (barber) => {
-        const res = await fetch("/api/slots?" + new URLSearchParams({ service: defaultServiceId, barber, date }));
-        return res.ok ? res.json() : [];
-      })
-    );
+
+    const res = await fetch("/api/slots?" + new URLSearchParams({
+      service: defaultServiceId,
+      barber: activeBarber,
+      date
+    }));
+    const freeSlots = res.ok ? await res.json() : [];
     if (date !== dayInput.value) return;
 
     const nowWIB = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16);
-    const tabsWrap = document.createElement("div");
-    tabsWrap.className = "tabs";
 
-    const gridsWrap = document.createElement("div");
-    barbersList.forEach((barber, idx) => {
-      const tabBtn = document.createElement("button");
-      tabBtn.type = "button";
-      tabBtn.textContent = barber;
-      tabBtn.className = idx === activeTab ? "on" : "";
-      tabBtn.onclick = () => { activeTab = idx; renderDynamicBoard(); };
-      tabsWrap.appendChild(tabBtn);
-
-      const grid = document.createElement("div");
-      grid.className = "slots";
-      if (idx !== activeTab) grid.hidden = true;
-
-      times.forEach((time) => {
-        const isFree = freePerBarber[idx].includes(time);
-        const isPast = `${date}T${time}` <= nowWIB;
-        const status = isFree ? "Kosong" : isPast ? "Lewat" : "Terisi";
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = isFree ? "kosong" : isPast ? "lewat" : "dibooking";
-        btn.disabled = !isFree;
-        btn.innerHTML = `${time}<small>${status}</small>`;
-        if (isFree) {
-          btn.onclick = () => {
-            const form = document.getElementById("form");
-            if (form) {
-              if (form.elements.barber) form.elements.barber.value = barber;
-              if (form.elements.date) form.elements.date.value = date;
-              form.elements.date.dispatchEvent(new Event("change"));
-              setTimeout(() => {
-                if (form.elements.time) form.elements.time.value = time;
-              }, 250);
-              form.scrollIntoView({ behavior: "smooth" });
-            }
-          };
-        }
-        grid.appendChild(btn);
-      });
-      gridsWrap.appendChild(grid);
+    // 1. Buat barisan tombol pilihan Barber (Andi, Budi, dll.)
+    const switcher = document.createElement("div");
+    switcher.className = "barber-switcher";
+    barbersList.forEach((barberName, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = barberName;
+      if (idx === selectedBarberIdx) btn.className = "active";
+      btn.onclick = () => {
+        selectedBarberIdx = idx;
+        renderSingleBarberSchedule();
+      };
+      switcher.appendChild(btn);
     });
 
-    board.replaceChildren(tabsWrap, gridsWrap);
+    // 2. Render HANYA jadwal milik barber yang sedang diklik
+    const grid = document.createElement("div");
+    grid.className = "slots-grid";
+
+    times.forEach((time) => {
+      const isFree = freeSlots.includes(time);
+      const isPast = `${date}T${time}` <= nowWIB;
+      const statusLabel = isFree ? "Kosong" : isPast ? "Lewat" : "Terisi";
+
+      const slotBtn = document.createElement("button");
+      slotBtn.type = "button";
+      slotBtn.className = isFree ? "kosong" : isPast ? "lewat" : "dibooking";
+      slotBtn.disabled = !isFree;
+      slotBtn.innerHTML = `${time}<small>${statusLabel}</small>`;
+
+      if (isFree) {
+        slotBtn.onclick = () => {
+          const form = document.getElementById("form");
+          if (form) {
+            if (form.elements.barber) form.elements.barber.value = activeBarber;
+            if (form.elements.date) form.elements.date.value = date;
+            form.elements.date.dispatchEvent(new Event("change"));
+            setTimeout(() => {
+              if (form.elements.time) form.elements.time.value = time;
+            }, 250);
+            form.scrollIntoView({ behavior: "smooth" });
+          }
+        };
+      }
+      grid.appendChild(slotBtn);
+    });
+
+    board.replaceChildren(switcher, grid);
   }
 
   fetch("/api/options").then((r) => r.json()).then((o) => {
     barbersList = o.barbers || [];
     defaultServiceId = (o.services && o.services[0]) ? o.services[0].id : "potong";
     if (!dayInput.value) dayInput.value = o.today;
-    renderDynamicBoard();
-    setInterval(renderDynamicBoard, 5000);
+    renderSingleBarberSchedule();
+    setInterval(renderSingleBarberSchedule, 5000);
   });
-  dayInput.addEventListener("change", renderDynamicBoard);
+  dayInput.addEventListener("change", renderSingleBarberSchedule);
 })();
 </script>
 </body>
