@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TheBoysBarbers — Booking Barbershop</title>
+  <title>TheBoysBarbers — Booking & Operations System</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-zinc-50 text-zinc-900 antialiased pb-20">
@@ -11,30 +11,35 @@
   <!-- Barber Pole Top Strip -->
   <div class="h-1.5 w-full bg-[repeating-linear-gradient(45deg,#18181b_0_12px,#ffffff_12px_24px)]"></div>
 
-  <!-- Navbar dengan Switcher IN/ENG & Tombol Admin -->
+  <!-- Navbar Terpadu: Logo | Switcher Customer/Admin | Switcher IN/ENG -->
   <nav class="bg-white border-b border-zinc-200 sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <a href="/" class="flex items-center gap-2.5 min-w-0">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <button type="button" onclick="switchMode('customer')" class="flex items-center gap-2.5 min-w-0 text-left">
         <span class="w-8 h-8 rounded-lg bg-zinc-900 text-white font-bold text-xs flex items-center justify-center shrink-0">TB</span>
         <div class="truncate">
           <span class="font-bold text-sm block leading-tight">TheBoysBarbers</span>
-          <span class="text-[11px] text-zinc-500 block truncate">Booking & Queue System</span>
+          <span class="text-[11px] text-zinc-500 hidden sm:block truncate">Booking & Queue System</span>
         </div>
-      </a>
+      </button>
+
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Switcher Mode: Customer | Admin -->
+        <div class="inline-flex items-center rounded-xl border border-zinc-300 p-0.5 text-xs font-semibold bg-zinc-50">
+          <button type="button" id="tab-customer" onclick="switchMode('customer')" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white transition">Customer</button>
+          <button type="button" id="tab-admin" onclick="switchMode('admin')" class="px-2.5 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition">Admin</button>
+        </div>
+
+        <!-- Switcher Bahasa: IN | ENG -->
         <div class="inline-flex items-center rounded-xl border border-zinc-300 p-0.5 text-xs font-semibold bg-zinc-50">
           <button type="button" id="lang-id" onclick="setLang('id')" class="px-2 py-1 rounded-lg bg-zinc-900 text-white transition">IN</button>
           <button type="button" id="lang-en" onclick="setLang('en')" class="px-2 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition">ENG</button>
         </div>
-        <a href="/admin" class="px-3.5 py-1.5 text-xs font-semibold bg-zinc-900 text-white rounded-xl hover:bg-zinc-800 transition">
-          Admin
-        </a>
       </div>
     </div>
   </nav>
 
-  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-8">
-    <!-- Hero Banner -->
+  <!-- ==================== VIEW 1: CUSTOMER ==================== -->
+  <main id="view-customer" class="max-w-2xl mx-auto px-4 pt-6 space-y-8">
     <header class="bg-zinc-950 text-white rounded-2xl p-6 sm:p-8 text-center shadow-sm">
       <h1 class="text-2xl sm:text-4xl font-bold tracking-tight">TheBoysBarbers</h1>
       <div class="w-10 h-0.5 bg-white/40 mx-auto my-3"></div>
@@ -107,7 +112,113 @@
     </section>
   </main>
 
+  <!-- ==================== VIEW 2: ADMIN ==================== -->
+  <div id="view-admin" class="hidden">
+    <!-- Login Box -->
+    <div id="adminLoginBox" class="max-w-sm mx-auto px-4 pt-12">
+      <div class="bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-5">
+          <span class="w-9 h-9 rounded-xl bg-zinc-900 text-white font-bold text-sm flex items-center justify-center">TB</span>
+          <div>
+            <h2 class="font-bold text-base leading-tight">Admin Login</h2>
+            <p class="text-xs text-zinc-500">Panel Operasi Antrean & Layanan</p>
+          </div>
+        </div>
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 mb-1.5">Password Admin</label>
+            <input type="password" id="adminPasswordInput" required placeholder="Masukkan password" class="w-full border border-zinc-300 rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px] focus:outline-none focus:border-zinc-900" />
+            <p class="text-xs text-zinc-500 mt-1.5">Demo credentials &mdash; password: <code class="font-mono font-semibold text-zinc-800 bg-zinc-100 px-1.5 py-0.5 rounded">rahasia123</code></p>
+          </div>
+          <button type="submit" class="w-full bg-zinc-900 text-white font-semibold text-sm py-2.5 rounded-xl hover:bg-zinc-800 transition min-h-[44px]">
+            Masuk Dashboard
+          </button>
+          <button type="button" onclick="switchMode('customer')" class="w-full text-center text-xs text-zinc-500 hover:text-zinc-900 pt-1">
+            &larr; Kembali ke Tampilan Customer
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard Panel -->
+    <div id="adminDashboardBox" class="hidden max-w-4xl mx-auto px-4 pt-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5">
+        <div>
+          <h2 class="text-lg font-bold">Dashboard Operasional</h2>
+          <p class="text-xs text-zinc-500">Pantau antrean pelanggan, pendapatan, dan kelola layanan/kapster</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="date" id="adminDate" class="border border-zinc-300 bg-white rounded-xl px-3 py-2 text-sm min-h-[40px]">
+          <button type="button" onclick="logoutAdmin()" class="px-3 py-2 text-xs font-semibold border border-zinc-300 rounded-xl hover:bg-zinc-100">Keluar</button>
+        </div>
+      </div>
+
+      <div id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Daftar Jadwal Booking -->
+      <section class="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-zinc-200">
+          <h3 class="font-bold text-base">Jadwal Booking Pelanggan</h3>
+        </div>
+        <div id="adminList" class="divide-y divide-zinc-100"></div>
+      </section>
+
+      <!-- Manajemen Layanan & Kapster -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-base">Kelola Daftar Layanan</h3>
+          <form id="addServiceForm" class="space-y-2.5 text-sm">
+            <input type="text" id="svcName" required placeholder="Nama Layanan (cth: Hair Coloring)" class="w-full border border-zinc-300 rounded-xl px-3 py-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="svcMin" required value="30" placeholder="Durasi (menit)" class="w-full border border-zinc-300 rounded-xl px-3 py-2">
+              <input type="number" id="svcPrice" required placeholder="Harga (Rp)" class="w-full border border-zinc-300 rounded-xl px-3 py-2">
+            </div>
+            <button type="submit" class="w-full bg-zinc-900 text-white font-semibold py-2 rounded-xl hover:bg-zinc-800">Tambah Layanan</button>
+          </form>
+          <ul id="serviceList" class="divide-y divide-zinc-100 text-sm"></ul>
+        </section>
+
+        <section class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-base">Kelola Kapster / Barber</h3>
+          <form id="addBarberForm" class="flex gap-2 text-sm">
+            <input type="text" id="barberName" required placeholder="Nama Kapster Baru" class="flex-1 border border-zinc-300 rounded-xl px-3 py-2">
+            <button type="submit" class="bg-zinc-900 text-white font-semibold px-4 py-2 rounded-xl hover:bg-zinc-800">Tambah</button>
+          </form>
+          <ul id="barberList" class="divide-y divide-zinc-100 text-sm"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // ==================== SWITCHER MODE (CUSTOMER | ADMIN) ====================
+    let currentMode = 'customer';
+    let adminPw = sessionStorage.getItem('tbb_admin_pw') || '';
+
+    window.switchMode = function(mode) {
+      currentMode = mode;
+      const viewCust = document.getElementById('view-customer');
+      const viewAdm = document.getElementById('view-admin');
+      const tabCust = document.getElementById('tab-customer');
+      const tabAdm = document.getElementById('tab-admin');
+
+      if (mode === 'admin') {
+        viewCust.classList.add('hidden');
+        viewAdm.classList.remove('hidden');
+        tabCust.className = 'px-2.5 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition';
+        tabAdm.className = 'px-2.5 py-1 rounded-lg bg-zinc-900 text-white transition';
+        if (adminPw) attemptLogin(adminPw, true);
+      } else {
+        viewAdm.classList.add('hidden');
+        viewCust.classList.remove('hidden');
+        tabCust.className = 'px-2.5 py-1 rounded-lg bg-zinc-900 text-white transition';
+        tabAdm.className = 'px-2.5 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 transition';
+        refreshOptions();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ==================== SWITCHER BAHASA (IN | ENG) ====================
     const DICT = {
       id: {
         tagline: 'Pilih jadwal, datang, langsung dilayani.',
@@ -161,6 +272,7 @@
 
     let lang = localStorage.getItem('tbb_lang') || 'id';
     let cachedOptions = null;
+    let servicesMap = {};
     let activeBarberIdx = 0;
 
     function updateOpenBadge() {
@@ -196,6 +308,7 @@
       drawBoard();
     };
 
+    // ==================== LOGIKA CUSTOMER ====================
     const f = document.getElementById('form'), msg = document.getElementById('msg');
     const fill = (el, items) => el.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
     const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
@@ -275,17 +388,21 @@
       board.replaceChildren(grid);
     }
 
-    fetch('/api/options').then(r => r.json()).then(o => {
+    async function refreshOptions() {
+      const o = await (await fetch('/api/options')).json();
       cachedOptions = o;
+      servicesMap = Object.fromEntries(o.services.map(s => [s.id, s]));
       renderServices(o.services);
       fill(f.elements.service, o.services.map(s => [s.id, s.name]));
       fill(f.elements.barber, o.barbers.map(b => [b, b]));
-      f.elements.date.min = f.elements.date.value = o.today;
-      day.min = day.value = o.today;
+      if (!f.elements.date.value) f.elements.date.min = f.elements.date.value = o.today;
+      if (!day.value) day.min = day.value = o.today;
+      if (!document.getElementById('adminDate').value) document.getElementById('adminDate').value = o.today;
       setLang(lang);
       loadSlots();
-      setInterval(drawBoard, 5000);
-    });
+    }
+
+    refreshOptions().then(() => setInterval(() => { if (currentMode === 'customer') drawBoard(); }, 5000));
 
     for (const n of ['service', 'barber', 'date']) f.elements[n].addEventListener('change', loadSlots);
     day.onchange = drawBoard;
@@ -312,6 +429,166 @@
           </a>
         </div>
       `;
+    });
+
+    // ==================== LOGIKA ADMIN ====================
+    const adminLoginBox = document.getElementById('adminLoginBox');
+    const adminDashboardBox = document.getElementById('adminDashboardBox');
+    const adminDateInput = document.getElementById('adminDate');
+    const adminList = document.getElementById('adminList');
+    const stats = document.getElementById('stats');
+
+    async function attemptLogin(pw, silent = false) {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw })
+      });
+      if (!res.ok) {
+        sessionStorage.removeItem('tbb_admin_pw');
+        adminPw = '';
+        if (!silent) alert('Password admin salah.');
+        return;
+      }
+      adminPw = pw;
+      sessionStorage.setItem('tbb_admin_pw', pw);
+      adminLoginBox.classList.add('hidden');
+      adminDashboardBox.classList.remove('hidden');
+      await loadOptionsAdmin();
+      await loadAdminBookings();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      attemptLogin(document.getElementById('adminPasswordInput').value);
+    });
+
+    window.logoutAdmin = function() {
+      sessionStorage.removeItem('tbb_admin_pw');
+      adminPw = '';
+      adminDashboardBox.classList.add('hidden');
+      adminLoginBox.classList.remove('hidden');
+    };
+
+    function card(label, value, dark = false) {
+      return `<div class="${dark ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-900 border-zinc-200'} border rounded-2xl p-4">
+        <span class="text-xs ${dark ? 'text-zinc-400' : 'text-zinc-500'} block">${label}</span>
+        <b class="text-xl sm:text-2xl font-bold mt-1 block">${value}</b>
+      </div>`;
+    }
+
+    function showStats(rows) {
+      const valid = rows.filter(b => b.status !== 'batal');
+      const total = items => 'Rp' + items.reduce((sum, b) => sum + (servicesMap[b.service]?.price || 0), 0).toLocaleString('id-ID');
+      const count = {};
+      for (const b of valid) count[b.barber] = (count[b.barber] || 0) + 1;
+      const max = Math.max(0, ...Object.values(count));
+      stats.innerHTML =
+        card('Total Booking', valid.length, true) +
+        card('Pendapatan Selesai', total(valid.filter(b => b.status === 'selesai'))) +
+        card('Perkiraan Total', total(valid)) +
+        card('Barber Terlaris', Object.keys(count).filter(n => count[n] === max).join(' & ') || '-');
+    }
+
+    async function loadAdminBookings() {
+      if (!adminPw || !adminDateInput.value) return;
+      const res = await fetch('/api/admin/bookings?date=' + adminDateInput.value, {
+        headers: { 'x-admin-password': adminPw }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      showStats(rows);
+      if (!rows.length) {
+        adminList.innerHTML = '<p class="p-6 text-center text-sm text-zinc-500">Belum ada booking pada tanggal ini.</p>';
+        return;
+      }
+      adminList.innerHTML = rows.map(b => `
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${b.status === 'batal' ? 'opacity-50' : ''}">
+          <div class="flex items-start gap-3">
+            <span class="font-mono font-bold text-sm bg-zinc-100 px-2.5 py-1 rounded-lg">${b.time}</span>
+            <div>
+              <p class="font-semibold text-sm">${b.name} <span class="text-zinc-400 font-normal">· ${b.phone}</span></p>
+              <p class="text-xs text-zinc-500">${servicesMap[b.service]?.name || b.service} · Barber: <b>${b.barber}</b></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <span class="text-[11px] font-semibold uppercase px-2.5 py-1 rounded-full ${b.status === 'selesai' ? 'bg-emerald-100 text-emerald-700' : b.status === 'batal' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${b.status}</span>
+            ${b.status === 'aktif' ? `
+              <button onclick="setBookingStatus(${b.id}, 'selesai')" class="px-3 py-1.5 text-xs font-semibold bg-zinc-900 text-white rounded-lg hover:bg-zinc-800">Selesai</button>
+              <button onclick="setBookingStatus(${b.id}, 'batal')" class="px-3 py-1.5 text-xs font-semibold border border-zinc-300 rounded-lg hover:bg-zinc-100">Batal</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    adminDateInput.onchange = loadAdminBookings;
+
+    window.setBookingStatus = async function(id, status) {
+      await fetch('/api/admin/bookings/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPw },
+        body: JSON.stringify({ status })
+      });
+      loadAdminBookings();
+    };
+
+    async function loadOptionsAdmin() {
+      const o = await (await fetch('/api/options')).json();
+      cachedOptions = o;
+      servicesMap = Object.fromEntries(o.services.map(s => [s.id, s]));
+      if (!adminDateInput.value) adminDateInput.value = o.today;
+
+      document.getElementById('serviceList').innerHTML = o.services.map(s => `
+        <li class="py-2.5 flex items-center justify-between">
+          <span><b>${s.name}</b> <span class="text-xs text-zinc-500">(${s.minutes} mnt · Rp${s.price.toLocaleString('id-ID')})</span></span>
+          <button onclick="deleteService('${s.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+        </li>
+      `).join('');
+
+      document.getElementById('barberList').innerHTML = o.barbers.map(b => `
+        <li class="py-2.5 flex items-center justify-between">
+          <span class="font-medium">${b}</span>
+          <button onclick="deleteBarber('${b}')" class="text-xs text-rose-600 hover:underline">Hapus</button>
+        </li>
+      `).join('');
+    }
+
+    window.deleteService = async function(id) {
+      await fetch('/api/admin/services/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPw } });
+      await loadOptionsAdmin();
+      loadAdminBookings();
+    };
+
+    window.deleteBarber = async function(name) {
+      await fetch('/api/admin/barbers/' + encodeURIComponent(name), { method: 'DELETE', headers: { 'x-admin-password': adminPw } });
+      await loadOptionsAdmin();
+    };
+
+    document.getElementById('addServiceForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await fetch('/api/admin/services', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPw },
+        body: JSON.stringify({
+          name: document.getElementById('svcName').value,
+          minutes: document.getElementById('svcMin').value,
+          price: document.getElementById('svcPrice').value
+        })
+      });
+      e.target.reset();
+      await loadOptionsAdmin();
+    });
+
+    document.getElementById('addBarberForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await fetch('/api/admin/barbers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPw },
+        body: JSON.stringify({ name: document.getElementById('barberName').value })
+      });
+      e.target.reset();
+      await loadOptionsAdmin();
     });
   </script>
 </body>
